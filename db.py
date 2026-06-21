@@ -16,23 +16,24 @@ def init_db():
         conn.execute("""
             CREATE TABLE IF NOT EXISTS transactions (
                 id        INTEGER PRIMARY KEY AUTOINCREMENT,
-                ref       TEXT UNIQUE,
+                ref       TEXT,
                 amount    REAL NOT NULL,
                 payee     TEXT,
                 date      TEXT NOT NULL,
                 raw_qr    TEXT,
+                raw_hash  TEXT UNIQUE NOT NULL,
                 created_at TEXT DEFAULT (datetime('now'))
             )
         """)
 
 
-def insert(ref: str, amount: float, payee: str, txn_date: str, raw_qr: str) -> bool:
-    """Returns True if inserted, False if duplicate ref."""
+def insert(ref: str | None, amount: float, payee: str, txn_date: str, raw_qr: str, raw_hash: str) -> bool:
+    """Returns True if inserted, False if duplicate (same QR content)."""
     try:
         with get_conn() as conn:
             conn.execute(
-                "INSERT INTO transactions (ref, amount, payee, date, raw_qr) VALUES (?,?,?,?,?)",
-                (ref, amount, payee, txn_date, raw_qr),
+                "INSERT INTO transactions (ref, amount, payee, date, raw_qr, raw_hash) VALUES (?,?,?,?,?,?)",
+                (ref, amount, payee, txn_date, raw_qr, raw_hash),
             )
         return True
     except sqlite3.IntegrityError:
@@ -55,7 +56,7 @@ def get_recent(limit: int = 10) -> list[sqlite3.Row]:
         ).fetchall()
 
 
-def delete_by_ref(ref: str) -> bool:
+def delete_by_id(txn_id: int) -> bool:
     with get_conn() as conn:
-        cur = conn.execute("DELETE FROM transactions WHERE ref = ?", (ref,))
+        cur = conn.execute("DELETE FROM transactions WHERE id = ?", (txn_id,))
         return cur.rowcount > 0

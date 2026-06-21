@@ -1,5 +1,6 @@
 from dataclasses import dataclass
 from datetime import date
+from hashlib import sha256
 from io import BytesIO
 
 from PIL import Image
@@ -8,11 +9,12 @@ import zxingcpp
 
 @dataclass
 class Transaction:
-    ref: str
+    ref: str | None
     amount: float
     payee: str
     date: str
     raw: str
+    raw_hash: str
 
 
 def decode_qr(image_bytes: bytes) -> str | None:
@@ -43,11 +45,12 @@ def parse_emvco(raw: str) -> Transaction | None:
     txn_date = date.today().isoformat()
 
     return Transaction(
-        ref=ref or raw[:32],
+        ref=ref,
         amount=amt,
         payee=payee or "Unknown",
         date=txn_date,
         raw=raw,
+        raw_hash=sha256(raw.encode()).hexdigest(),
     )
 
 

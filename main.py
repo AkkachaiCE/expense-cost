@@ -31,7 +31,7 @@ async def upload(files: list[UploadFile] = File(...)):
             results.append({"file": f.filename, "status": "failed", "reason": "QR not found or not a payment QR"})
             continue
 
-        inserted = db.insert(txn.ref, txn.amount, txn.payee, txn.date, txn.raw)
+        inserted = db.insert(txn.ref, txn.amount, txn.payee, txn.date, txn.raw, txn.raw_hash)
         results.append({
             "file": f.filename,
             "status": "added" if inserted else "duplicate",
@@ -58,9 +58,9 @@ async def report_page(request: Request, month: str | None = None):
     return templates.TemplateResponse("report.html", {"request": request, "summary": summary})
 
 
-@app.delete("/transaction/{ref}")
-async def delete_transaction(ref: str):
-    ok = db.delete_by_ref(ref)
+@app.delete("/transaction/{txn_id}")
+async def delete_transaction(txn_id: int):
+    ok = db.delete_by_id(txn_id)
     return {"deleted": ok}
 
 

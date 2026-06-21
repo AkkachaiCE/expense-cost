@@ -76,7 +76,7 @@
           <td>{{ t.date }}</td>
           <td>{{ t.payee }}</td>
           <td class="amount">฿{{ '{:,.2f}'.format(t.amount) }}</td>
-          <td><button class="delete-btn" onclick="del('{{ t.ref }}', this)">✕</button></td>
+          <td><button class="delete-btn" onclick="del({{ t.id }}, this)">✕</button></td>
         </tr>
         {% endfor %}
       </tbody>
@@ -91,9 +91,9 @@
       const v = document.getElementById('monthPicker').value;
       if (v) window.location.href = `/report?month=${v}`;
     }
-    async function del(ref, btn) {
+    async function del(id, btn) {
       if (!confirm('Delete this transaction?')) return;
-      const res = await fetch(`/transaction/${encodeURIComponent(ref)}`, { method: 'DELETE' });
+      const res = await fetch(`/transaction/${id}`, { method: 'DELETE' });
       const data = await res.json();
       if (data.deleted) btn.closest('tr').remove();
     }
