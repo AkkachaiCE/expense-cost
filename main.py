@@ -17,7 +17,7 @@ db.init_db()
 
 @app.get("/", response_class=HTMLResponse)
 async def upload_page(request: Request):
-    return templates.TemplateResponse("upload.html", {"request": request})
+    return templates.TemplateResponse(request=request, name="upload.html")
 
 
 @app.post("/upload")
@@ -55,7 +55,7 @@ async def report_page(request: Request, month: str | None = None):
         year, m = date.today().year, date.today().month
 
     summary = report.monthly_summary(year, m)
-    return templates.TemplateResponse("report.html", {"request": request, "summary": summary})
+    return templates.TemplateResponse(request=request, name="report.html", context={"summary": summary})
 
 
 @app.delete("/transaction/{txn_id}")
