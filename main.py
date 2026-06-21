@@ -9,6 +9,9 @@ import db
 import qr_decoder
 import report
 
+IMAGES_DIR = Path(__file__).parent / "data" / "images"
+IMAGES_DIR.mkdir(parents=True, exist_ok=True)
+
 app = FastAPI()
 templates = Jinja2Templates(directory=Path(__file__).parent / "templates")
 
@@ -25,10 +28,16 @@ async def upload(files: list[UploadFile] = File(...)):
     results = []
     for f in files:
         data = await f.read()
-        txn = qr_decoder.process_image(data)
+        (IMAGES_DIR / f.filename).write_bytes(data)
 
+        raw = qr_decoder.decode_qr(data)
+        if raw is None:
+            results.append({"file": f.filename, "status": "failed", "reason": "No QR code found in image"})
+            continue
+
+        txn = qr_decoder.process_image(data)
         if txn is None:
-            results.append({"file": f.filename, "status": "failed", "reason": "QR not found or not a payment QR"})
+            results.append({"file": f.filename, "status": "failed", "reason": "Could not extract amount from image"})
             continue
 
         inserted = db.insert(txn.ref, txn.amount, txn.payee, txn.date, txn.raw, txn.raw_hash)
