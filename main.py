@@ -65,5 +65,11 @@ async def delete_transaction(txn_id: int):
 
 
 if __name__ == "__main__":
+    import socket
     import uvicorn
+
+    import subprocess
+    result = subprocess.run(["scutil", "--get", "LocalHostName"], capture_output=True, text=True)
+    hostname = result.stdout.strip() if result.returncode == 0 else socket.gethostname().split(".")[0]
+    print(f"\n  Open on iPhone: http://{hostname}.local:8000\n")
     uvicorn.run("main:app", host="0.0.0.0", port=8000, reload=True)
